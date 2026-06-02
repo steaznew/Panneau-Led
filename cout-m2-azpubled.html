@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AZPUBLED — Coût au m²</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700;900&family=Barlow+Condensed:wght@700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{--red:#d01a1a;--dark:#0e0e0e;--card:#141414;--border:rgba(255,255,255,0.08);--muted:#666;}
+body{background:var(--dark);color:#f0f0f0;font-family:'Barlow',sans-serif;padding:14px;}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(208,26,26,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(208,26,26,.03) 1px,transparent 1px);background-size:36px 36px;pointer-events:none;z-index:0;}
+.wrap{max-width:600px;margin:0 auto;position:relative;z-index:1;}
+
+.hero{text-align:center;padding:22px 0 18px;}
+.logo{font-family:'Barlow Condensed',sans-serif;font-size:38px;font-weight:900;color:var(--red);text-shadow:0 0 30px rgba(208,26,26,.3);}
+.logo span{color:#fff;}
+.sub{font-size:10px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-top:3px;}
+.title{font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:900;margin-top:10px;color:#fff;}
+
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px 20px;margin-bottom:12px;position:relative;overflow:hidden;}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--red),transparent);opacity:.4;}
+.ctitle{font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:1.2px;color:var(--red);margin-bottom:14px;display:flex;align-items:center;gap:7px;}
+.ctitle::after{content:'';flex:1;height:1px;background:var(--border);}
+
+/* INPUTS */
+.field{margin-bottom:10px;}
+.field label{display:block;font-size:11px;font-weight:700;color:var(--muted);margin-bottom:4px;text-transform:uppercase;letter-spacing:.4px;}
+.field input,.field select{width:100%;background:#0d1117;border:1.5px solid var(--border);border-radius:8px;padding:10px 12px;color:#f0f0f0;font-size:14px;font-family:'Barlow',sans-serif;outline:none;}
+.field input:focus,.field select:focus{border-color:var(--red);}
+.r2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.r3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;}
+
+/* TOGGLE FACE */
+.face-toggle{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:4px;}
+.ftbtn{background:#0a0a0a;border:2px solid var(--border);border-radius:10px;padding:12px;cursor:pointer;text-align:center;transition:all .2s;color:var(--muted);}
+.ftbtn.active{border-color:var(--red);background:rgba(208,26,26,.1);color:#fff;}
+.ftbtn .fn{font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:900;display:block;}
+.ftbtn .fd{font-size:10px;margin-top:3px;opacity:.7;}
+
+/* TYPE MODULES */
+.type-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;}
+.tbtn{background:#0a0a0a;border:1.5px solid var(--border);border-radius:9px;padding:9px 5px;cursor:pointer;text-align:center;transition:all .2s;color:var(--muted);}
+.tbtn:hover{border-color:rgba(208,26,26,.3);}
+.tbtn.active{border-color:var(--red);background:rgba(208,26,26,.1);color:#fff;}
+.tbtn .tn{font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:900;display:block;}
+.tbtn .tt{font-size:9px;display:block;margin-top:2px;opacity:.6;}
+
+/* RÉSULTATS */
+.prix-hero{background:linear-gradient(135deg,#1c0404,#0f0000);border:2px solid var(--red);border-radius:16px;padding:20px;margin-bottom:12px;text-align:center;}
+.ph-label{font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:2px;color:rgba(208,26,26,.6);margin-bottom:6px;}
+.ph-val{font-family:'Barlow Condensed',sans-serif;font-size:58px;font-weight:900;color:var(--red);line-height:1;text-shadow:0 0 30px rgba(208,26,26,.35);}
+.ph-unit{font-size:20px;font-weight:700;color:var(--muted);margin-left:6px;}
+.ph-sub{font-size:11px;color:var(--muted);margin-top:8px;}
+
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;}
+.dbox{background:#0a0a0a;border:1px solid var(--border);border-radius:10px;padding:10px 12px;}
+.dbox .dl{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin-bottom:3px;}
+.dbox .dv{font-size:14px;font-weight:900;}
+.dbox .ds{font-size:9px;color:var(--muted);margin-top:2px;}
+
+/* DETAIL TABLE */
+.dtrow{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid rgba(255,255,255,0.05);font-size:12px;}
+.dtrow:last-child{border:none;}
+.dtl{color:var(--muted);}
+.dtv{font-weight:700;}
+.dts{font-size:10px;color:#3a4050;display:block;margin-top:1px;}
+.total-row{background:rgba(208,26,26,.08);border:1px solid rgba(208,26,26,.2);border-radius:8px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;margin-top:8px;}
+.total-row .tl{font-size:12px;font-weight:900;color:var(--red);}
+.total-row .tv{font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:900;color:var(--red);}
+
+/* TABLEAU COMPARATIF */
+.comp-table{width:100%;border-collapse:collapse;font-size:12px;}
+.comp-table th{background:#0a0a0a;padding:8px 10px;text-align:left;font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;}
+.comp-table td{padding:9px 10px;border-bottom:1px solid rgba(255,255,255,0.05);}
+.comp-table tr:last-child td{border:none;}
+.comp-table .mod{font-weight:700;}
+.comp-table .sf{color:#5ef0a0;font-weight:700;}
+.comp-table .df{color:#4fc3f7;font-weight:700;}
+.comp-table .badge{display:inline-block;padding:2px 7px;border-radius:4px;font-size:9px;font-weight:700;margin-left:4px;}
+.out{background:rgba(79,195,247,.1);color:#4fc3f7;}
+.inn{background:rgba(234,128,252,.1);color:#ea80fc;}
+.mono{background:rgba(94,240,160,.1);color:#5ef0a0;}
+
+.btn-calc{width:100%;background:var(--red);color:#fff;border:none;border-radius:11px;padding:14px;font-family:'Barlow Condensed',sans-serif;font-size:17px;font-weight:900;letter-spacing:1px;cursor:pointer;text-transform:uppercase;margin-bottom:12px;box-shadow:0 4px 20px rgba(208,26,26,.25);}
+.btn-calc:hover{background:#b01515;}
+.btn-sec{width:100%;background:transparent;color:var(--muted);border:1px solid var(--border);border-radius:11px;padding:11px;font-family:'Barlow',sans-serif;font-size:12px;font-weight:700;cursor:pointer;text-transform:uppercase;margin-bottom:12px;}
+.btn-sec:hover{border-color:var(--red);color:var(--red);}
+
+.info-box{background:rgba(79,195,247,.06);border:1px solid rgba(79,195,247,.15);border-radius:9px;padding:10px 13px;font-size:11px;color:#4fc3f7;margin-bottom:12px;line-height:1.7;}
+
+@media print{
+  body{background:#fff;color:#000;}
+  .btn-calc,.btn-sec{display:none;}
+  .card{border:1px solid #ddd;background:#fff;}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hero">
+    <div class="logo">AZ<span>PUBLED</span></div>
+    <div class="sub">Outil interne · Confidentiel</div>
+    <div class="title">📊 Coût de revient au m²</div>
+  </div>
+
+  <!-- FACE -->
+  <div class="card">
+    <div class="ctitle">📋 Type de panneau</div>
+    <div class="face-toggle">
+      <button class="ftbtn active" id="f-sf" onclick="setFace('sf')">
+        <span class="fn">⬜ Simple Face</span>
+        <span class="fd">Alu simple + Cache arrière</span>
+      </button>
+      <button class="ftbtn" id="f-df" onclick="setFace('df')">
+        <span class="fn">⬛⬛ Double Face</span>
+        <span class="fd">Alu double + Support · Sans cache</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- MODULE -->
+  <div class="card">
+    <div class="ctitle">🧩 Type de module</div>
+    <div class="type-grid">
+      <button class="tbtn" id="t-P10"  onclick="setType('P10')"><span class="tn">P10</span><span class="tt">Monochrome</span></button>
+      <button class="tbtn active" id="t-P5" onclick="setType('P5')"><span class="tn">P5</span><span class="tt">Outdoor</span></button>
+      <button class="tbtn" id="t-P4"  onclick="setType('P4')"><span class="tn">P4</span><span class="tt">Outdoor</span></button>
+      <button class="tbtn" id="t-P3"  onclick="setType('P3')"><span class="tn">P3</span><span class="tt">Outdoor</span></button>
+      <button class="tbtn" id="t-P25" onclick="setType('P25')"><span class="tn">P2.5</span><span class="tt">Indoor</span></button>
+      <button class="tbtn" id="t-P186"onclick="setType('P186')"><span class="tn">P1.86</span><span class="tt">Indoor</span></button>
+    </div>
+  </div>
+
+  <!-- DIMENSIONS -->
+  <div class="card">
+    <div class="ctitle">📐 Dimensions du panneau</div>
+    <div class="r2">
+      <div class="field">
+        <label>Largeur (cm)</label>
+        <input type="number" id="in-w" value="200" min="40" oninput="calc()">
+      </div>
+      <div class="field">
+        <label>Hauteur (cm)</label>
+        <input type="number" id="in-h" value="96" min="24" oninput="calc()">
+      </div>
+    </div>
+    <div class="info-box" id="dim-info">—</div>
+  </div>
+
+  <!-- RÉSULTAT PRINCIPAL -->
+  <div class="prix-hero">
+    <div class="ph-label">Coût de revient</div>
+    <div>
+      <span class="ph-val" id="r-m2">—</span>
+      <span class="ph-unit">DH/m²</span>
+    </div>
+    <div class="ph-sub" id="r-sub">—</div>
+  </div>
+
+  <!-- RÉSUMÉ -->
+  <div class="detail-grid">
+    <div class="dbox"><div class="dl">💰 Coût total</div><div class="dv" id="r-tot" style="color:var(--red)">—</div><div class="ds" id="r-surf">—</div></div>
+    <div class="dbox"><div class="dl">📦 Modules</div><div class="dv" id="r-nb" style="color:#f5c842">—</div><div class="ds" id="r-cfg">—</div></div>
+    <div class="dbox"><div class="dl">🖥️ Carte(s)</div><div class="dv" id="r-carte" style="color:#b388ff;font-size:12px">—</div><div class="ds" id="r-ncarte">—</div></div>
+    <div class="dbox"><div class="dl">⚡ Alim. 60A</div><div class="dv" id="r-alim" style="color:#4fc3f7">—</div><div class="ds">1 alim / 6 modules</div></div>
+  </div>
+
+  <!-- DÉTAIL COÛTS -->
+  <div class="card">
+    <div class="ctitle">📊 Détail des coûts</div>
+    <div id="detail-rows"></div>
+    <div class="total-row">
+      <span class="tl">TOTAL</span>
+      <span class="tv" id="r-tot2">—</span>
+    </div>
+  </div>
+
+  <button class="btn-sec" onclick="showComparatif()">📊 Voir le tableau comparatif tous modules</button>
+
+  <!-- TABLEAU COMPARATIF -->
+  <div class="card" id="comp-card" style="display:none">
+    <div class="ctitle">📊 Comparatif coût/m² — <span id="comp-face-lbl">Simple face</span></div>
+    <div style="margin-bottom:10px">
+      <button onclick="setFaceComp('sf')" id="cf-sf" style="background:rgba(208,26,26,.1);border:1px solid var(--red);color:var(--red);padding:5px 14px;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer;margin-right:6px;">Simple face</button>
+      <button onclick="setFaceComp('df')" id="cf-df" style="background:#0a0a0a;border:1px solid var(--border);color:var(--muted);padding:5px 14px;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer;">Double face</button>
+    </div>
+    <table class="comp-table">
+      <thead>
+        <tr>
+          <th>Module</th>
+          <th>Coût/m² revient</th>
+          <th>Prix client +20%</th>
+          <th>Prix client +30%</th>
+        </tr>
+      </thead>
+      <tbody id="comp-body"></tbody>
+    </table>
+  </div>
+
+  <button class="btn-sec" onclick="window.print()">🖨️ Imprimer</button>
+
+</div>
+
+<script>
+// ============ PRIX DE REVIENT AZPUBLED ============
+const P = {
+  module: { P10:30, P5:100, P4:120, P3:160, P25:110, P186:190 },
+  alu_sf: 400,  // barre 6m simple face
+  alu_df: 500,  // barre 6m double face
+  cadre:  120,  // profilé 6m (faux cadre)
+  cache:  100,  // DH/m²
+  support:500,  // support double face
+  c08l:   500,
+  c16l:   600,
+  c8l:    100,  // carte 8 lignes (monochrome)
+  r716:   110,  // réception, 1 par carte
+  alim40: 120,  // alim 40A pour ≤10 modules P10
+  alim60: 170,
+  code:   10,  // × 4 par panneau
+};
+
+const TYPE_LABEL = {P10:'P10 Monochrome',P5:'P5 Outdoor',P4:'P4 Outdoor',P3:'P3 Outdoor',P25:'P2.5 Indoor',P186:'P1.86 Indoor'};
+const TYPE_COL   = {P10:'#5ef0a0',P5:'#4fc3f7',P4:'#f5c842',P3:'#ff6b9d',P25:'#ea80fc',P186:'#ff9a3c'};
+
+let curType = 'P5';
+let curFace = 'sf';
+let compFace = 'sf';
+
+function setType(t){ curType=t; document.querySelectorAll('.tbtn').forEach(b=>b.classList.remove('active')); document.getElementById('t-'+t).classList.add('active'); calc(); }
+function setFace(f){ curFace=f; document.getElementById('f-sf').classList.toggle('active',f==='sf'); document.getElementById('f-df').classList.toggle('active',f==='df'); calc(); }
+function setFaceComp(f){ compFace=f; document.getElementById('cf-sf').style.background=f==='sf'?'rgba(208,26,26,.1)':'#0a0a0a'; document.getElementById('cf-sf').style.color=f==='sf'?'var(--red)':'var(--muted)'; document.getElementById('cf-df').style.background=f==='df'?'rgba(208,26,26,.1)':'#0a0a0a'; document.getElementById('cf-df').style.color=f==='df'?'var(--red)':'var(--muted)'; document.getElementById('comp-face-lbl').textContent=f==='sf'?'Simple face':'Double face'; buildComparatif(); }
+
+function fmt(n){ return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,' '); }
+
+function calcPanneau(type, face, Wcm, Hcm){
+  const ALU=8;
+  const cols = Math.max(1, Math.round((Wcm-ALU)/32));
+  const rows = Math.max(1, Math.round((Hcm-ALU)/16));
+  const nb   = cols*rows;
+  const rW   = cols*32+ALU;
+  const rH   = rows*16+ALU;
+  const surf = (rW/100)*(rH/100);
+
+  // CARTE : 1 carte par tranche de 3 colonnes
+  const nbCartes = Math.ceil(cols/3);
+  let carteUnit, carteLabel;
+  if(type==='P10'){
+    carteUnit  = P.c8l;
+    carteLabel = `Carte 8 lignes × ${nbCartes}`;
+  } else {
+    carteUnit  = rows<=8 ? P.c08l : P.c16l;
+    carteLabel = (rows<=8?'C08L':'C16L')+` × ${nbCartes}`;
+  }
+  const cCarte = carteUnit*nbCartes;
+
+  // R716 : uniquement pour les types multicolore (pas P10)
+  const cR716 = type==='P10' ? 0 : P.r716*nbCartes;
+
+  // ALIM : P10 mono = 40A si ≤10 modules, sinon 60A ceil(nb/20)
+  //         Autres types = ceil(nb/6) × 60A
+  let nbAlim, cAlim, alimLabel2;
+  if(type==='P10'){
+    if(nb<=10){ nbAlim=1; cAlim=P.alim40; alimLabel2='1 alim 40A'; }
+    else{ nbAlim=Math.ceil(nb/20); cAlim=nbAlim*P.alim60; alimLabel2=nbAlim+' alim 60A'; }
+  } else {
+    nbAlim=Math.ceil(nb/6); cAlim=nbAlim*P.alim60; alimLabel2=nbAlim+' alim 60A';
+  }
+
+  // ALU CADRE
+  const aluPrix = face==='sf' ? P.alu_sf : P.alu_df;
+  const perim   = 2*(rW+rH)/100; // mètres
+  const aluPm   = aluPrix/6;
+  const cAlu    = perim*aluPm;
+
+  // FAUX CADRE (profilé vertical) : cols+1 pièces × hauteur
+  const cadrePm = P.cadre/6;
+  const nbFoc   = cols+1;
+  const lFoc    = nbFoc*(rH/100);
+  const cFoc    = lFoc*cadrePm;
+
+  // CACHE ou SUPPORT
+  let cHabill, habilLabel;
+  if(face==='sf'){
+    cHabill    = surf*P.cache;
+    habilLabel = `Cache arrière (${surf.toFixed(2)} m² × ${P.cache} DH)`;
+  } else {
+    cHabill    = P.support;
+    habilLabel = `Support double face`;
+  }
+
+  // MODULE
+  const pMod = P.module[type];
+  const cMod = nb*pMod;
+
+  // CODE
+  const cCode  = P.code * 4;
+
+  const total  = cMod+cCarte+cR716+cAlim+cAlu+cFoc+cHabill+cCode;
+  const m2     = total/surf;
+
+  return {cols,rows,nb,rW,rH,surf,nbCartes,carteLabel,cCarte,cR716,nbAlim,cAlim,alimLabel2,
+    cAlu,cFoc,cMod,cHabill,habilLabel,cCode,total,m2,
+    perim:(perim*100).toFixed(0), nbFoc, lFoc:(lFoc*100).toFixed(0)};
+}
+
+function calc(){
+  const W = parseFloat(document.getElementById('in-w').value)||0;
+  const H = parseFloat(document.getElementById('in-h').value)||0;
+  if(!W||!H) return;
+
+  const r = calcPanneau(curType, curFace, W, H);
+  const col = TYPE_COL[curType];
+
+  document.getElementById('dim-info').innerHTML =
+    `→ <b>${r.cols} × ${r.rows}</b> = <b>${r.nb} modules</b> &nbsp;|&nbsp; Taille réelle : <b>${r.rW} × ${r.rH} cm</b> &nbsp;|&nbsp; Surface : <b>${r.surf.toFixed(3)} m²</b>`;
+
+  document.getElementById('r-m2').textContent   = fmt(r.m2);
+  document.getElementById('r-m2').style.color   = col;
+  document.getElementById('r-sub').textContent  = `${TYPE_LABEL[curType]} · ${curFace==='sf'?'Simple face':'Double face'} · ${r.rW}×${r.rH} cm`;
+  document.getElementById('r-tot').textContent  = fmt(r.total)+' DH';
+  document.getElementById('r-surf').textContent = `${r.surf.toFixed(3)} m²`;
+  document.getElementById('r-nb').textContent   = r.nb+' modules';
+  document.getElementById('r-cfg').textContent  = `${r.cols} col. × ${r.rows} rang.`;
+  document.getElementById('r-carte').textContent= r.carteLabel;
+  document.getElementById('r-ncarte').textContent= curType==='P10' ? '' : `+ ${r.nbCartes} R716`;
+  document.getElementById('r-alim').textContent = r.alimLabel2;
+  document.getElementById('r-tot2').textContent = fmt(r.total)+' DH';
+
+  const rows_d = [
+    {l:`🧩 Modules ${TYPE_LABEL[curType]}`, s:`${r.nb} × ${P.module[curType]} DH`, v:r.cMod},
+    {l:`🖥️ ${r.carteLabel}`, s:`${r.nbCartes} × ${curType==='P10'?P.c8l:(r.rows<=8?P.c08l:P.c16l)} DH`, v:r.cCarte},
+    ...(r.cR716>0 ? [{l:`📡 Carte réception R716`, s:`${r.nbCartes} × ${P.r716} DH`, v:r.cR716}] : []),
+    {l:`⚡ Alimentation`, s:`${r.alimLabel2}`, v:r.cAlim},
+    {l:`🔩 Cadre aluminium ${curFace==='sf'?'simple':'double'} face`, s:`${r.perim}cm × ${(curFace==='sf'?P.alu_sf:P.alu_df)/6} DH/m`, v:r.cAlu},
+    {l:`📌 Faux cadre (profilé)`, s:`${r.nbFoc} pièces × ${r.rH}cm = ${r.lFoc}cm`, v:r.cFoc},
+    {l:`🪟 ${r.habilLabel}`, s:'', v:r.cHabill},
+    {l:`💾 Codes (4 côtes)`, s:'4 × 10 DH', v:r.cCode},
+  ];
+
+  document.getElementById('detail-rows').innerHTML = rows_d.map(d=>`
+    <div class="dtrow">
+      <div><span class="dtl">${d.l}</span>${d.s?`<span class="dts">${d.s}</span>`:''}
+      </div>
+      <span class="dtv">${fmt(d.v)} DH</span>
+    </div>`).join('');
+}
+
+function showComparatif(){
+  document.getElementById('comp-card').style.display='block';
+  buildComparatif();
+  document.getElementById('comp-card').scrollIntoView({behavior:'smooth'});
+}
+
+function buildComparatif(){
+  const W=200, H=96; // exemple référence 200×96cm
+  const types=['P10','P5','P4','P3','P25','P186'];
+  const body = types.map(t=>{
+    const r  = calcPanneau(t, compFace, W, H);
+    const m2 = r.m2;
+    const c  = TYPE_COL[t];
+    const badge = t==='P10'?'mono':(['P5','P4','P3'].includes(t)?'out':'inn');
+    const bl    = t==='P10'?'Mono':(['P5','P4','P3'].includes(t)?'Outdoor':'Indoor');
+    return `<tr>
+      <td><span class="mod" style="color:${c}">${TYPE_LABEL[t]}</span> <span class="badge ${badge}">${bl}</span></td>
+      <td class="sf">${fmt(m2)} DH</td>
+      <td>${fmt(m2*1.20)} DH</td>
+      <td>${fmt(m2*1.30)} DH</td>
+    </tr>`;
+  }).join('');
+  document.getElementById('comp-body').innerHTML = body;
+}
+
+calc();
+</script>
+</body>
+</html>
